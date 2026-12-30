@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d18">
+<title>FitFlow – ANOOPRAJ Fitness Coach</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#171e2e;--line:#29334a;--muted:#929db2;--purple:#b8a3ff}
+*{box-sizing:border-box}
+body{margin:0;background:#080c16;color:#f5f5ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer;color:inherit}
+.app{max-width:620px;margin:auto;min-height:100vh;background:var(--bg);padding:18px 15px 25px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:15px}
+.muted{color:var(--muted)}.purple{color:var(--purple)}
+.primary{background:linear-gradient(110deg,#765bfa,#ae58ed);color:white;border:0;border-radius:13px;padding:12px 16px;font-weight:700}
+.chip{background:#252d42;border:1px solid #39435b;border-radius:30px;padding:8px 12px;font-size:12px;color:#e0dcff}
+.chip.selected{background:#493b77;border-color:#a38cff}
+nav{display:flex;gap:3px;padding:4px;border-radius:16px;background:#131a29}
+.nav{flex:1;padding:9px 2px;border:0;border-radius:13px;background:transparent;color:var(--muted);font-size:11px}
+.nav.active{background:#30264f;color:#c5b3ff}
+.page{display:none;flex-direction:column;gap:14px}.page.active{display:flex}
+.exercise{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:#202a3c;border:1px solid #303c52;border-radius:15px;padding:11px}
+.exercise-icon{width:52px;height:52px;border-radius:15px;background:#34304f;display:grid;place-items:center;font-size:26px;flex-shrink:0}
+.ring{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#a18aff var(--degree),#30374c 0)}
+.ring-inner{width:88px;height:88px;border-radius:50%;background:#171e2e;display:grid;place-items:center;text-align:center}
+.track{height:7px;border-radius:10px;background:#30374c;overflow:hidden}.track span{height:100%;display:block;background:linear-gradient(90deg,#8469ff,#d16ee9);border-radius:10px}
+.chatbubble{background:#252e43;border-radius:15px 15px 15px 4px;padding:12px;font-size:13px;line-height:1.7}
+.userbubble{background:#51418a;border-radius:15px 15px 4px 15px;padding:11px;font-size:13px;line-height:1.7;align-self:flex-end;max-width:90%}
+.lesson-step{padding:11px;border-radius:12px;background:#222c40;font-size:13px;line-height:1.6;margin-top:8px}
+input{background:#252e43;color:white;border:1px solid #48516a;border-radius:12px;padding:12px;min-width:0;width:100%}
+input::placeholder{color:#a0a9bb}
+.footer{border-top:1px solid #30374b;padding-top:18px;text-align:center}
+@media(min-width:600px){.app{margin:20px auto;border:1px solid #202a3d;border-radius:28px;min-height:calc(100vh - 40px)}}
+</style>
+</head>
+<body>
+<div class="app" id="fitflow">
+<header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+ <div><div class="muted" style="font-size:11px;letter-spacing:2px">YOUR PERSONAL FITNESS EXPERIENCE</div><div style="font-size:30px;font-weight:800;margin-top:4px">FitFlow <span class="purple">✦</span></div><div class="muted" style="font-size:12px">Move better. Feel better.</div></div>
+ <div style="background:#27213f;border-radius:16px;padding:12px;font-size:28px">🏃</div>
+</header>
+<section class="panel" style="background:linear-gradient(135deg,#292453,#342650 60%,#193c47);margin-bottom:14px">
+ <div style="font-size:11px;letter-spacing:1px;color:#d1c4ff">YOUR DAILY FITNESS JOURNEY</div>
+ <div style="font-size:25px;font-weight:800;margin-top:12px">Let's get moving!</div>
+ <div style="font-size:13px;color:#d3d0e7;margin-top:7px">Every movement is a step towards a healthier you.</div>
+ <div style="display:flex;align-items:center;justify-content:space-between;margin-top:20px">
+  <div><div id="count" style="font-size:32px;font-weight:800">0</div><div style="font-size:12px;color:#c1b9dc">Exercises completed</div><div id="date" style="font-size:11px;color:#c1b9dc;margin-top:12px"></div></div>
+  <div class="ring" id="ring" style="--degree:0deg"><div class="ring-inner"><div><div id="percent" style="font-size:24px;font-weight:800">0%</div><div class="muted" style="font-size:11px">Daily goal</div></div></div></div>
+ </div>
+</section>
+<nav>
+ <button class="nav active" data-page="home">⌂<br>Home</button><button class="nav" data-page="learn">📚<br>Learn</button><button class="nav" data-page="timer">◷<br>Timer</button><button class="nav" data-page="coach">🤖<br>Coach</button><button class="nav" data-page="stats">▥<br>Progress</button>
+</nav>
+<section class="page active" id="home" style="margin-top:14px">
+ <div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:18px">Today's workout</b><div class="muted" style="font-size:12px;margin-top:4px">Your daily movement plan</div></div><span class="chip">BEGINNER FRIENDLY</span></div>
+ <div class="panel"><b>🎯 Choose your workout</b><div class="muted" style="font-size:12px;margin-top:5px">Select a category to generate your routine.</div>
+  <div id="categories" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:13px">
+   <button class="chip selected" data-category="full">Full body</button><button class="chip" data-category="cardio">Cardio</button><button class="chip" data-category="strength">Strength</button><button class="chip" data-category="mobility">Mobility</button><button class="chip" data-category="balance">Balance</button>
+  </div><button class="primary" id="generate" style="width:100%;margin-top:15px">Generate my workout ✨</button>
+ </div>
+ <div style="display:flex;justify-content:space-between"><b>Your exercise plan</b><span class="muted" id="total" style="font-size:12px">5 exercises</span></div><div id="routine" style="display:flex;flex-direction:column;gap:8px"></div>
+ <div class="panel"><div style="display:flex;justify-content:space-between;font-size:13px"><b>Workout completion</b><span id="progressLabel" class="purple">0%</span></div><div class="track" style="margin-top:12px"><span id="progress" style="width:0%"></span></div><p class="muted" style="font-size:12px;margin-bottom:0">Tap an exercise to mark it complete. You can change your selection at any time.</p></div>
+ <div class="panel" style="background:linear-gradient(120deg,#252144,#19343b)"><b>💜 Daily motivation</b><div id="motivation" style="font-size:14px;margin-top:10px">നിങ്ങൾക്ക് കഴിയും! ഓരോ ചെറിയ ചുവടും പ്രധാനമാണ്.</div><button class="chip" id="newMotivation" style="margin-top:12px">New motivation ↻</button></div>
+</section>
+<section class="page" id="learn" style="margin-top:14px">
+ <div><b style="font-size:21px">Exercise Academy 📚</b><div class="muted" style="font-size:12px;margin-top:5px">Learn the correct movement technique.</div></div>
+ <div class="panel"><b>Explore exercises</b><div id="library" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"></div></div>
+ <div class="panel" id="lesson"><div style="font-size:40px">🧘</div><b style="font-size:18px">Choose an exercise</b><div class="muted" style="font-size:13px;margin-top:8px">Detailed instructions will appear here.</div></div>
+</section>
+<section class="page" id="timer" style="margin-top:14px">
+ <div><b style="font-size:21px">Workout Timer ⏱️</b><div class="muted" style="font-size:12px;margin-top:5px">Set your own comfortable duration.</div></div>
+ <div class="panel" style="text-align:center;padding:28px 15px"><div class="muted" style="font-size:11px;letter-spacing:2px">TIME REMAINING</div><div id="clock" style="font-size:60px;font-weight:800;margin:25px 0">00:30</div><div id="timerMessage" class="muted" style="font-size:13px">Ready when you are!</div>
+ <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:22px"><button class="primary" id="start">▶ Start</button><button class="chip" id="pause">Ⅱ Pause</button><button class="chip" id="reset">↻ Reset</button></div></div>
+ <div class="panel"><b>Choose duration</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="chip" data-seconds="20">20 sec</button><button class="chip" data-seconds="30">30 sec</button><button class="chip" data-seconds="45">45 sec</button><button class="chip" data-seconds="60">60 sec</button></div><p class="muted" style="font-size:12px">Take breaks between exercises. The timer is a guide, not a target you must force yourself to reach.</p></div>
+</section>
+<section class="page" id="coach" style="margin-top:14px">
+ <div class="panel" style="background:linear-gradient(130deg,#35235a,#203b4b)"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:40px">🤖</span><div><b style="font-size:18px">മലയാളം AI അസിസ്റ്റന്റ്</b><div style="font-size:12px;color:#d1c5ed">നിങ്ങളുടെ ഫിറ്റ്നസ് കൂട്ടുകാരൻ</div></div></div><p style="font-size:13px;line-height:1.8;color:#e2d9f6">നമസ്കാരം! 👋 ഇന്ന് നമുക്ക് ആരോഗ്യത്തിനായി സന്തോഷത്തോടെ ചലിക്കാം. ഞാൻ നിങ്ങളെ പ്രോത്സാഹിപ്പിക്കാൻ ഇവിടെയുണ്ട്!</p></div>
+ <div class="panel"><b>💬 Fitness chat</b><div class="muted" style="font-size:12px;margin-top:5px">മലയാളത്തിൽ ചോദിക്കാം. താഴെയുള്ള വിഷയങ്ങൾ തിരഞ്ഞെടുക്കാം.</div>
+  <div id="chat" style="display:flex;flex-direction:column;gap:10px;margin-top:15px;max-height:300px;overflow-y:auto"><div class="chatbubble">നമസ്കാരം! ഇന്ന് നിങ്ങൾക്ക് എങ്ങനെ സഹായിക്കാം? 💜</div></div>
+  <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:14px"><button class="chip" data-prompt="motivate">💪 പ്രചോദനം</button><button class="chip" data-prompt="start">🏃 വ്യായാമം തുടങ്ങാം</button><button class="chip" data-prompt="rest">❤️ വിശ്രമം</button><button class="chip" data-prompt="water">💧 വെള്ളം</button><button class="chip" data-prompt="warm">🔥 വാം അപ്പ്</button></div>
+  <div style="display:flex;gap:8px;margin-top:14px"><input id="question" placeholder="മലയാളത്തിൽ ചോദിക്കൂ..."><button class="primary" id="send">➤</button></div>
+  <p class="muted" style="font-size:11px;margin-bottom:0">ഇത് മുൻകൂട്ടി തയ്യാറാക്കിയ മറുപടികൾ ഉപയോഗിക്കുന്ന അടിസ്ഥാന അസിസ്റ്റന്റാണ്. ലൈവ് AI സേവനം ഇതിൽ കണക്റ്റ് ചെയ്തിട്ടില്ല.</p>
+ </div>
+ <div class="panel"><b>🌟 Today's Malayalam motivation</b><div id="coachMessage" style="font-size:14px;margin-top:10px">ആരോഗ്യമാണ് ഏറ്റവും വലിയ സമ്പത്ത്. ഇന്ന് ഒരു ചെറിയ ചുവടുവെപ്പ് നടത്തൂ!</div><button class="chip" id="coachNew" style="margin-top:12px">മറ്റൊരു സന്ദേശം കാണിക്കൂ ↻</button></div>
+</section>
+<section class="page" id="stats" style="margin-top:14px">
+ <div><b style="font-size:21px">Your activity 📈</b><div class="muted" style="font-size:12px;margin-top:5px">Celebrate every small achievement.</div></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div class="panel"><div id="sessions" style="font-size:32px;font-weight:800">0</div><div class="muted" style="font-size:12px">Completed days</div></div><div class="panel"><div id="days" style="font-size:32px;font-weight:800">0</div><div class="muted" style="font-size:12px">Active days</div></div></div>
+ <div class="panel"><b>Your last seven days</b><div id="week" style="display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:18px"></div></div>
+ <div class="panel"><b>Keep going! 🌱</b><p class="muted" style="font-size:13px">A healthy routine includes enjoyable movement, adequate sleep, recovery and balanced daily habits.</p></div>
+ <button class="chip" id="clear">Reset activity history</button>
+</section>
+<div class="panel" style="margin-top:15px"><b style="font-size:13px">❤️ Move safely</b><p class="muted" style="font-size:12px;line-height:1.7;margin-bottom:0">Start with gentle movements. Use a safe space and take breaks whenever needed. Stop if you feel pain, dizziness or unwell. Seek qualified guidance for unfamiliar or challenging exercises.</p></div>
+<footer class="footer" style="margin-top:18px"><div class="muted" style="font-size:11px;letter-spacing:2px">FITFLOW FITNESS EXPERIENCE</div><div style="font-size:17px;font-weight:700;margin-top:10px;color:#bba4ff">Designed &amp; Developed by</div><div style="font-size:25px;font-weight:900;letter-spacing:3px;color:#c4adff;margin-top:4px">ANOOPRAJ</div><div class="muted" style="font-size:11px;margin-top:12px">© 2026 ANOOPRAJ · Made with ❤️</div><div class="muted" style="font-size:11px;margin-top:7px">Move at your own pace. Live your best life.</div></footer>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const exercises=[
+{id:'walk',emoji:'🚶',name:'March in place',cat:'cardio',time:30,steps:['Stand upright with feet comfortably apart.','Lift one foot and then the other gently.','Swing your arms naturally.','Maintain a relaxed rhythm.'],tip:'Keep the movement comfortable.'},
+{id:'squat',emoji:'🪑',name:'Chair squat',cat:'strength',time:30,steps:['Stand in front of a stable chair.','Move your hips backwards and bend your knees gently.','Approach the chair at a comfortable depth.','Stand up slowly.'],tip:'Keep knees aligned with toes. Use support as needed.'},
+{id:'wall',emoji:'🧱',name:'Wall push-up',cat:'strength',time:30,steps:['Face a wall and place palms at chest height.','Step backwards a comfortable distance.','Bend your elbows gently.','Push back to your starting position.'],tip:'Keep your body aligned and movements controlled.'},
+{id:'calf',emoji:'🦶',name:'Calf raises',cat:'strength',time:25,steps:['Stand behind a sturdy chair.','Hold the chair lightly.','Raise your heels slowly.','Lower your heels gently.'],tip:'Avoid bouncing.'},
+{id:'side',emoji:'↔️',name:'Side steps',cat:'cardio',time:30,steps:['Stand comfortably.','Take one step to the side.','Bring the other foot closer.','Repeat on the other side.'],tip:'Use a clear space.'},
+{id:'arm',emoji:'🔄',name:'Arm circles',cat:'mobility',time:25,steps:['Stand comfortably.','Raise your arms to your sides.','Make small circles.','Change direction gently.'],tip:'Keep shoulders relaxed.'},
+{id:'neck',emoji:'🧘',name:'Gentle neck mobility',cat:'mobility',time:20,steps:['Sit or stand upright.','Turn your head gently to one side.','Return to the centre.','Repeat on the other side.'],tip:'Never force your neck.'},
+{id:'stretch',emoji:'🙆',name:'Standing side stretch',cat:'mobility',time:25,steps:['Stand with feet apart.','Raise one arm overhead.','Lean gently to the other side.','Return to centre and change sides.'],tip:'Avoid bouncing or forcing a stretch.'},
+{id:'balance',emoji:'⚖️',name:'Supported balance',cat:'balance',time:20,steps:['Stand beside a sturdy chair.','Hold the chair.','Lift one foot slightly.','Return and change sides.'],tip:'Keep support within reach.'},
+{id:'heel',emoji:'👣',name:'Heel-to-toe walk',cat:'balance',time:25,steps:['Stand near a stable support.','Place one foot in front of the other.','Walk slowly.','Use support whenever needed.'],tip:'Prioritise balance over speed.'},
+{id:'reach',emoji:'🙌',name:'Overhead reach',cat:'mobility',time:20,steps:['Stand comfortably.','Raise your arms overhead.','Reach gently.','Lower your arms slowly.'],tip:'Avoid arching your back.'},
+{id:'dance',emoji:'💃',name:'Easy dance movement',cat:'cardio',time:40,steps:['Choose a comfortable rhythm.','Step gently from side to side.','Move your arms naturally.','Continue at a comfortable pace.'],tip:'Enjoy the movement without forcing intensity.'}
+];
+const plans={full:['walk','squat','wall','calf','arm'],cardio:['walk','side','dance','walk','stretch'],strength:['squat','wall','calf','reach'],mobility:['arm','neck','stretch','reach'],balance:['balance','heel','calf','reach']};
+const motivations=['നിങ്ങൾക്ക് കഴിയും! ചെറിയ ചുവടുകൾ വലിയ മാറ്റങ്ങൾക്ക് തുടക്കമാണ്. 💪','ഇന്ന് നിങ്ങൾക്കായി കുറച്ച് സമയം കണ്ടെത്തൂ. അതാണ് ഏറ്റവും വലിയ വിജയം! ❤️','മറ്റുള്ളവരുമായി താരതമ്യം ചെയ്യേണ്ട. നിങ്ങളുടെ സ്വന്തം വേഗത്തിൽ മുന്നോട്ട് പോകൂ! 🌟','വിശ്രമവും പുരോഗതിയുടെ ഭാഗമാണ്. നിങ്ങളുടെ ശരീരത്തെ ശ്രദ്ധിക്കൂ! 💜','ഓരോ ദിവസവും പുതിയൊരു തുടക്കമാണ്. സന്തോഷത്തോടെ മുന്നോട്ട് പോകൂ! 🌈'];
+let category='full',routine=[],done=new Set(),seconds=30,interval=null,history={};
+try{history=JSON.parse(localStorage.getItem('fitflow-anoopraj-history')||'{}')}catch(e){}
+const today=()=>new Date().toLocaleDateString('en-CA');
+$('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+function save(){try{localStorage.setItem('fitflow-anoopraj-history',JSON.stringify(history))}catch(e){}}
+function update(){
+ const pct=routine.length?Math.round(done.size/routine.length*100):0;
+ $('count').textContent=done.size;$('percent').textContent=pct+'%';$('ring').style.setProperty('--degree',pct*3.6+'deg');$('progress').style.width=pct+'%';$('progressLabel').textContent=pct+'%';
+ if(routine.length&&done.size===routine.length&&!history[today()]?.completed){history[today()]||={sessions:0};history[today()].sessions++;history[today()].completed=true;save()}
+ const active=Object.values(history).filter(v=>v.sessions>0).length;
+ $('days').textContent=active;$('sessions').textContent=Object.values(history).reduce((n,v)=>n+v.sessions,0);
+ $('week').innerHTML='';
+ for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let key=d.toLocaleDateString('en-CA'),on=!!history[key]?.sessions,el=document.createElement('div');el.style.cssText='background:#252d42;border-radius:11px;padding:9px 2px;text-align:center';el.innerHTML='<div style="color:'+(on?'#7ee5b1':'#7d879b')+';font-size:18px">'+(on?'●':'○')+'</div><div class="muted" style="font-size:11px">'+d.toLocaleDateString(undefined,{weekday:'narrow'})+'</div>';$('week').append(el)}
+}
+function render(){
+ $('routine').innerHTML='';
+ routine.forEach(id=>{let x=exercises.find(e=>e.id===id),complete=done.has(id),b=document.createElement('button');b.className='exercise';b.innerHTML='<div class="exercise-icon">'+x.emoji+'</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700">'+x.name+'</div><div class="muted" style="font-size:11px;margin-top:5px">'+x.time+' seconds · Beginner</div></div><div>'+(complete?'✅':'○')+'</div>';b.onclick=()=>{complete?done.delete(id):done.add(id);render();update()};$('routine').append(b)});
+ $('total').textContent=routine.length+' exercises';
+}
+function generate(){routine=[...plans[category]];done.clear();document.querySelectorAll('[data-category]').forEach(b=>b.classList.toggle('selected',b.dataset.category===category));render();update()}
+document.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{category=b.dataset.category;document.querySelectorAll('[data-category]').forEach(c=>c.classList.toggle('selected',c===b))});
+$('generate').onclick=generate;
+function showLesson(x){$('lesson').innerHTML='<div style="font-size:45px">'+x.emoji+'</div><div style="font-size:21px;font-weight:800;margin-top:8px">'+x.name+'</div><div class="muted" style="font-size:11px;margin-top:5px">BEGINNER · '+x.time+' SECONDS SUGGESTED</div><b style="display:block;margin-top:18px">How to perform</b>'+x.steps.map((s,i)=>'<div class="lesson-step"><b class="purple">STEP '+(i+1)+'</b><div style="margin-top:5px">'+s+'</div></div>').join('')+'<div class="lesson-step" style="margin-top:12px"><b>💡 Safety tip</b><div style="margin-top:5px">'+x.tip+'</div></div><button class="primary" id="lessonTimer" style="width:100%;margin-top:15px">Set exercise timer</button>';$('lessonTimer').onclick=()=>{setTime(x.time);navigate('timer')}}
+exercises.forEach(x=>{let b=document.createElement('button');b.className='exercise';b.innerHTML='<div class="exercise-icon">'+x.emoji+'</div><div style="flex:1"><b style="font-size:13px">'+x.name+'</b><div class="muted" style="font-size:11px;margin-top:5px">'+x.cat+' · '+x.time+' sec</div></div><span>›</span>';b.onclick=()=>showLesson(x);$('library').append(b)});
+function navigate(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name))}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>navigate(b.dataset.page));
+function newMotivation(){let m=motivations[Math.floor(Math.random()*motivations.length)];$('motivation').textContent=m;$('coachMessage').textContent=m}
+$('newMotivation').onclick=newMotivation;$('coachNew').onclick=newMotivation;
+function display(){$('clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
+function setTime(n){clearInterval(interval);interval=null;seconds=n;$('timerMessage').textContent='Ready when you are!';display()}
+$('start').onclick=()=>{if(interval)return;if(!seconds)setTime(30);$('timerMessage').textContent='Movement time – at your own pace';interval=setInterval(()=>{seconds--;display();if(seconds<=0){clearInterval(interval);interval=null;$('timerMessage').textContent='Timer finished! Take a break. ❤️'}},1000)};
+$('pause').onclick=()=>{clearInterval(interval);interval=null;$('timerMessage').textContent='Timer paused.'};$('reset').onclick=()=>setTime(30);
+document.querySelectorAll('[data-seconds]').forEach(b=>b.onclick=()=>setTime(Number(b.dataset.seconds)));
+const answers={motivate:'നിങ്ങൾക്ക് കഴിയും! 💪 നിങ്ങളുടെ സ്വന്തം വേഗത്തിൽ മുന്നോട്ട് പോകൂ. ഓരോ ചെറിയ ശ്രമവും പ്രധാനമാണ്.',start:'നമുക്ക് തുടങ്ങാം! 🏃 ആദ്യം ലളിതമായ വാം അപ്പ് ചെയ്യൂ. ശേഷം സുഖകരമായ വ്യായാമങ്ങൾ തിരഞ്ഞെടുക്കാം.',rest:'വിശ്രമവും വ്യായാമത്തിന്റെ ഭാഗമാണ്. ❤️ ക്ഷീണം തോന്നിയാൽ നിർത്തി വിശ്രമിക്കൂ. ശരീരത്തിന് ആവശ്യമായ സമയം നൽകൂ.',water:'വ്യായാമത്തിന് മുമ്പും ശേഷവും ആവശ്യത്തിന് വെള്ളം കുടിക്കൂ. ചൂടുള്ള കാലാവസ്ഥയിൽ പ്രത്യേക ശ്രദ്ധ നൽകുക. 💧',warm:'ലളിതമായ നടത്തം, കൈകൾ പതുക്കെ ചലിപ്പിക്കൽ, സുഖകരമായ ചലനങ്ങൾ എന്നിവ ഉപയോഗിച്ച് വാം അപ്പ് ചെയ്യാം. 🔥'};
+function addChat(t,type){let b=document.createElement('div');b.className=type==='user'?'userbubble':'chatbubble';b.textContent=t;$('chat').append(b);$('chat').scrollTop=$('chat').scrollHeight}
+function respond(q){let s=q.toLowerCase(),a='നല്ല ചോദ്യം! 😊 വ്യായാമം ചെയ്യുമ്പോൾ ശരീരത്തിന്റെ സൗകര്യം ശ്രദ്ധിക്കൂ. വേദനയോ തലകറക്കമോ തോന്നിയാൽ നിർത്തി ആവശ്യമായ സഹായം തേടുക.';
+if(/ക്ഷീണം|വിശ്രമം|rest|tired/.test(s))a=answers.rest;
+else if(/വെള്ളം|ദാഹം|water/.test(s))a=answers.water;
+else if(/വാം അപ്പ്|warmup/.test(s))a=answers.warm;
+else if(/വാം|warm|തുടങ്ങ|start/.test(s))a=answers.start;
+else if(/പ്രചോദനം|മോട്ടിവേഷൻ|motivat|മടിയ/.test(s))a=answers.motivate;
+else if(/നന്ദി|thanks/.test(s))a='സന്തോഷം! 😊 ആരോഗ്യകരമായ ജീവിതയാത്രയ്ക്ക് എല്ലാ ആശംസകളും!';
+else if(/സ്ക്വാറ്റ്|squat/.test(s))a='Chair squat ചെയ്യുമ്പോൾ ഒരു സ്ഥിരമായ കസേരയുടെ സഹായം ഉപയോഗിക്കാം. ഇടുപ്പ് പിന്നിലേക്ക് നീക്കി പതുക്കെ ഇരുന്നുയരുക. സുഖകരമായ പരിധിയിൽ മാത്രം ചെയ്യുക.';
+else if(/പുഷ്|push/.test(s))a='Wall push-up പരീക്ഷിക്കാം. ഭിത്തിയിൽ കൈകൾ വെച്ച് പതുക്കെ മുന്നോട്ടും പിന്നോട്ടും ചലിക്കുക. ശരീരം ഒരേ നിരയിൽ നിലനിർത്തുക.';
+else if(/ഉറക്കം|sleep/.test(s))a='മതിയായ ഉറക്കം ശരീരത്തിന്റെ വിശ്രമത്തിനും വീണ്ടെടുപ്പിനും പ്രധാനമാണ്. സ്ഥിരമായ ഉറക്കക്രമം പാലിക്കാൻ ശ്രമിക്കൂ.';
+addChat(a,'bot')}
+function send(){let input=$('question'),q=input.value.trim();if(!q)return;addChat(q,'user');input.value='';respond(q)}
+$('send').onclick=send;$('question').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{addChat(b.textContent,'user');respond(b.dataset.prompt)});
+$('clear').onclick=()=>{if(confirm('Clear all saved activity on this device?')){history={};try{localStorage.removeItem('fitflow-anoopraj-history')}catch(e){}update()}};
+generate();setTime(30);update();
+})();
+</script>
+</body>
+</html>
